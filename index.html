@@ -24,6 +24,10 @@ label input{width:auto;margin-top:4px}
 <header><h1>SOLUCIONES LARA 🇭🇳</h1><p>Trabajadores por departamento y municipio</p></header>
 <main>
 <p class="nota">💼 ¿Necesitás un trabajo? Tocá el botón verde y nosotros te cotizamos el precio y te mandamos al trabajador.</p>
+<h2>🔍 Buscar trabajador</h2>
+<input id="bDep" placeholder="Departamento (ej: Yoro)" oninput="filtrar()">
+<input id="bMun" placeholder="Municipio (ej: El Progreso)" oninput="filtrar()">
+<input id="bOfi" placeholder="Oficio (ej: Electricidad)" oninput="filtrar()">
 <h2>Trabajadores disponibles</h2>
 <div id="lista">Cargando...</div>
 <div class="card">
@@ -46,11 +50,9 @@ label input{width:auto;margin-top:4px}
 const URL="https://jixnteifodewhccpdble.supabase.co";
 const KEY="sb_publishable_zJjoXTXwVRYzGEa_hPs3WQ_UegZzc5U";
 const H={"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"};
-async function cargar(){
- try{
-  let r=await fetch(URL+"/rest/v1/trabajadores?select=*&estado=eq.aprobado",{headers:H});
-  let d=await r.json();
-  lista.innerHTML=Array.isArray(d)&&d.length?d.map(t=>`
+let todos=[];
+function mostrar(d){
+ lista.innerHTML=d.length?d.map(t=>`
   <div class="card">
    ${t.foto_url?`<img src="${t.foto_url}">`:""}
    <h3>${t.nombre}</h3>
@@ -58,7 +60,22 @@ async function cargar(){
    <p><b>Experiencia:</b> ${t.experiencia||""}</p>
    <p>📍 ${t.municipio}, ${t.departamento}</p>
    <a class="btn" target="_blank" href="https://wa.me/50488277335?text=${encodeURIComponent('Hola, vi a '+t.nombre+' ('+t.oficio+') en Soluciones Lara y necesito un trabajo. ¿Cuánto me cuesta?')}">Pedir cotización por WhatsApp</a>
-  </div>`).join(""):"Todavía no hay trabajadores aprobados.";
+  </div>`).join(""):"No se encontraron trabajadores con esa búsqueda.";
+}
+function filtrar(){
+ let dep=bDep.value.toLowerCase(),mun=bMun.value.toLowerCase(),ofi=bOfi.value.toLowerCase();
+ mostrar(todos.filter(t=>
+  (t.departamento||"").toLowerCase().includes(dep)&&
+  (t.municipio||"").toLowerCase().includes(mun)&&
+  (t.oficio||"").toLowerCase().includes(ofi)
+ ));
+}
+async function cargar(){
+ try{
+  let r=await fetch(URL+"/rest/v1/trabajadores?select=*&estado=eq.aprobado",{headers:H});
+  todos=await r.json();
+  if(!Array.isArray(todos))todos=[];
+  mostrar(todos);
  }catch(e){lista.innerHTML="Error cargando trabajadores."}
 }
 form.onsubmit=async e=>{
