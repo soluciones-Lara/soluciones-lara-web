@@ -40,6 +40,8 @@ label input{width:auto;margin-top:4px}
 <input id="departamento" placeholder="Departamento" required>
 <input id="municipio" placeholder="Municipio" required>
 <textarea id="experiencia" placeholder="Tu experiencia" required></textarea>
+<p><b>Tu foto:</b></p>
+<input type="file" id="foto" accept="image/*">
 <label><input type="checkbox" required> Acepto que Soluciones Lara gane el 15% de cada trabajo.</label>
 <button>Enviar mis datos</button>
 </form>
@@ -81,7 +83,16 @@ async function cargar(){
 form.onsubmit=async e=>{
  e.preventDefault();
  mensaje.textContent="Enviando...";
- let datos={nombre:nombre.value,whatsapp:whatsapp.value,oficio:oficio.value,departamento:departamento.value,municipio:municipio.value,experiencia:experiencia.value,estado:"pendiente"};
+ let foto_url=null;
+ if(foto.files[0]){
+  mensaje.textContent="Subiendo foto...";
+  let archivo=foto.files[0];
+  let nombreFoto=Date.now()+"_"+archivo.name.replace(/\s/g,"_");
+  let rf=await fetch(URL+"/storage/v1/object/fotos/"+nombreFoto,{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":archivo.type},body:archivo});
+  if(rf.ok)foto_url=URL+"/storage/v1/object/public/fotos/"+nombreFoto;
+  else{mensaje.textContent="❌ Error subiendo foto: "+await rf.text();return;}
+ }
+ let datos={nombre:nombre.value,whatsapp:whatsapp.value,oficio:oficio.value,departamento:departamento.value,municipio:municipio.value,experiencia:experiencia.value,foto_url:foto_url,estado:"pendiente"};
  let r=await fetch(URL+"/rest/v1/trabajadores",{method:"POST",headers:{...H,"Prefer":"return=minimal"},body:JSON.stringify(datos)});
  mensaje.textContent=r.ok?"✅ Datos enviados. Esperá aprobación.":"❌ Error al enviar: "+await r.text();
  if(r.ok)form.reset();
