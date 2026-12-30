@@ -1,4 +1,4 @@
-<!<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -15,15 +15,20 @@ main{max-width:650px;margin:auto;padding:16px}
 .btn{display:block;text-align:center;background:#25d366;color:#fff;padding:13px;border-radius:10px;text-decoration:none;font-weight:bold}
 input,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
 button{width:100%;background:#0b5cad;color:#fff;border:0;padding:14px;border-radius:10px;font-size:16px;font-weight:bold}
+.nota{background:#fff8e1;border:1px solid #f0c040;border-radius:10px;padding:12px}
+label{display:flex;gap:8px;align-items:flex-start;margin:10px 0}
+label input{width:auto;margin-top:4px}
 </style>
 </head>
 <body>
 <header><h1>SOLUCIONES LARA 🇭🇳</h1><p>Trabajadores por departamento y municipio</p></header>
 <main>
+<p class="nota">💼 ¿Necesitás un trabajo? Tocá el botón verde y nosotros te cotizamos el precio y te mandamos al trabajador.</p>
 <h2>Trabajadores disponibles</h2>
 <div id="lista">Cargando...</div>
 <div class="card">
 <h2>¿Querés trabajar con nosotros?</h2>
+<p class="nota">⚠️ Al registrarte aceptás que <b>Soluciones Lara se queda con el 15% de cada trabajo</b> que te consigamos. Vos recibís el 85%.</p>
 <form id="form">
 <input id="nombre" placeholder="Nombre completo" required>
 <input id="whatsapp" placeholder="WhatsApp" required>
@@ -31,6 +36,7 @@ button{width:100%;background:#0b5cad;color:#fff;border:0;padding:14px;border-rad
 <input id="departamento" placeholder="Departamento" required>
 <input id="municipio" placeholder="Municipio" required>
 <textarea id="experiencia" placeholder="Tu experiencia" required></textarea>
+<label><input type="checkbox" required> Acepto que Soluciones Lara gane el 15% de cada trabajo.</label>
 <button>Enviar mis datos</button>
 </form>
 <p id="mensaje"></p>
@@ -51,7 +57,7 @@ async function cargar(){
    <p><b>Oficio:</b> ${t.oficio}</p>
    <p><b>Experiencia:</b> ${t.experiencia||""}</p>
    <p>📍 ${t.municipio}, ${t.departamento}</p>
-   <a class="btn" target="_blank" href="https://wa.me/50488277335?text=${encodeURIComponent('Hola, vi a '+t.nombre+' ('+t.oficio+') en Soluciones Lara y necesito un trabajo.')}">Contactar por WhatsApp</a>
+   <a class="btn" target="_blank" href="https://wa.me/50488277335?text=${encodeURIComponent('Hola, vi a '+t.nombre+' ('+t.oficio+') en Soluciones Lara y necesito un trabajo. ¿Cuánto me cuesta?')}">Pedir cotización por WhatsApp</a>
   </div>`).join(""):"Todavía no hay trabajadores aprobados.";
  }catch(e){lista.innerHTML="Error cargando trabajadores."}
 }
